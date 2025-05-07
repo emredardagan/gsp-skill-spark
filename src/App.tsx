@@ -1,0 +1,48 @@
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import ThemeToggle from "./components/themeToggle";
+import LanguageToggle from "./components/LanguageToggle";
+import Welcome from "./components/Welcome";
+import Rates from "./components/Rates";
+import gspLogo from "./assets/gsp.png";
+import { useLanguage } from "./context/LanguageContext";
+
+const AppContent: React.FC = () => {
+  const { t } = useLanguage();
+
+  return (
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white px-4">
+      <ThemeToggle />
+      <LanguageToggle />
+      <div className="max-w-4xl mx-auto py-6">
+        <div className="bg-white dark:bg-gray-800 p-6 rounded shadow">
+          <div className="flex items-center mb-6">
+            <img 
+              src={gspLogo} 
+              alt="Growth Skill ProLogo" 
+              className="w-16 h-16 object-contain mr-4"
+            />
+            <div>
+              <h1 className="text-2xl font-bold">Growth Skill Pro<sup>+</sup></h1>
+            </div>
+          </div>
+          <Routes>
+            <Route path="/" element={<Welcome />} />
+            <Route path="/rates" element={<Rates />} />
+            <Route path="*" element={<Welcome />} />
+          </Routes>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const App: React.FC = () => {
+  return (
+    <Router>
+      <AppContent />
+    </Router>
+  );
+};
+
+export default App;

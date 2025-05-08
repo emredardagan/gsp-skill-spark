@@ -19,4 +19,19 @@ export interface Team {
 export interface TeamsResponse {
   teams: Team[];
   exportDate: string;
+}
+
+export interface Employee {
+  id: string;
+  name: string;
+  teamName: string;
+}
+
+export interface EmployeeSkillsResponse {
+  skills: Array<{
+    id: number;
+    name: string;
+    group_id: number;
+    group_name: string;
+  }>;
 } 

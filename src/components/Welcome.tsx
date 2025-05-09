@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import gspLogo from "../assets/gsp.png";
 import { useLanguage } from "../context/LanguageContext";
 import { Employee } from "../types";
 import { fetchEmployees, validateEmployeeSkills } from "../config/api";
+
+// Debug: Bileşenin dışında, global scope'ta bir console.log
+console.log('Welcome component is being loaded');
 
 const Welcome: React.FC = () => {
   const { t } = useLanguage();
@@ -14,10 +17,34 @@ const Welcome: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [responseData, setResponseData] = useState<any>(null);
+  const apiCallMade = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    loadEmployees();
+    if (!apiCallMade.current) {
+      loadEmployees();
+      apiCallMade.current = true;
+    }
   }, []);
+
+  // Form event listener ekle
+  useEffect(() => {
+    if (formRef.current) {
+      console.log('Setting up form submit event listener');
+      const form = formRef.current;
+      
+      const handleFormSubmit = (e: Event) => {
+        console.log('Form submit event triggered');
+        // Burada herhangi bir işlem yapmamıza gerek yok, sadece izliyoruz
+      };
+      
+      form.addEventListener('submit', handleFormSubmit);
+      
+      return () => {
+        form.removeEventListener('submit', handleFormSubmit);
+      };
+    }
+  }, [formRef.current]);
 
   const loadEmployees = async () => {
     try {
@@ -33,9 +60,31 @@ const Welcome: React.FC = () => {
     }
   };
 
+  // Debug: employeees yüklendiğinde tümünü konsola yaz
+  useEffect(() => {
+    if (employees.length > 0) {
+      console.log('Loaded employees:');
+      employees.forEach(emp => {
+        console.log(`- ID: ${emp.id}, Type: ${typeof emp.id}, Name: ${emp.name}, Team: ${emp.teamName}, Password: ${emp.password}`);
+      });
+    }
+  }, [employees]);
+
   const handleEmployeeSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSelectedEmployee(e.target.value);
+    const value = e.target.value;
+    console.log('Select changed to:', value);
+    console.log('Select value type:', typeof value);
+    
+    setSelectedEmployee(value);
     setError(null);
+    
+    // Seçilen çalışanın şifresini otomatik doldur (geliştirme amaçlı)
+    const selectedEmp = employees.find(emp => String(emp.id) === value);
+    if (selectedEmp) {
+      console.log('Found selected employee:', selectedEmp);
+      console.log('Auto-filling password:', selectedEmp.password);
+      setPassword(selectedEmp.password || '');
+    }
   };
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -63,33 +112,74 @@ const Welcome: React.FC = () => {
         return;
       }
 
-      // API'ye istek at
-      const response = await validateEmployeeSkills(selectedEmployee, password);
-      console.log('Login response:', response);
-      
-      // API yanıtını state'e kaydet ve doğrudan göster
-      setResponseData(response);
-      
-    } catch (err: any) {
-      console.error('Login error:', err);
-      
-      // Hata mesajını göster
-      if (err instanceof Error) {
-        setError(err.message || t('error_validating_credentials'));
-      } else {
-        setError(t('error_validating_credentials'));
-      }
-      
-      // Hata olsa bile, hata yanıtını göster (debugging amacıyla)
-      if (err.response) {
-        try {
-          setResponseData({ error: true, details: err.response });
-        } catch (e) {
-          setResponseData({ error: true, message: 'Cannot display error details' });
+      // Debug: seçilen çalışan ve şifre bilgilerini konsola yazdır
+      console.log('Login attempt with these credentials:');
+      console.log('employeeId (type):', typeof selectedEmployee);
+      console.log('employeeId (value):', selectedEmployee);
+      console.log('password (type):', typeof password);
+      console.log('password (value):', password);
+      console.log('Selected employee details:', selectedEmp);
+
+      try {
+        // Tip dönüşümü: employeeId'yi string olarak zorla
+        const empId = String(selectedEmployee);
+        
+        // API'ye istek at
+        const response = await validateEmployeeSkills(empId, password);
+        console.log('Login successful! Response:', response);
+        
+        // API yanıtını state'e kaydet ve doğrudan göster
+        setResponseData(response);
+        
+        // Başarılı giriş durumunda kullanıcı bilgilerini localStorage'a kaydet
+        localStorage.setItem('currentEmployee', JSON.stringify(selectedEmp));
+        
+        // Eğer skills verisi varsa ve geçerliyse, rates sayfasına yönlendir
+        if (response && response.skills && Array.isArray(response.skills)) {
+          navigate('/rates', { state: { skills: response.skills } });
         }
-      } else {
-        setResponseData({ error: true, message: err.message || 'Unknown error' });
+        
+      } catch (apiError: any) {
+        console.error('API Error Details:', apiError);
+        console.error('Error message:', apiError.message);
+        console.error('Error stack:', apiError.stack);
+        
+        // Özel hata mesajlarını işle
+        if (apiError.message === 'Invalid password or employee not found') {
+          setError(t('invalid_credentials'));
+        } else if (apiError.message === 'Server connection error') {
+          setError(t('server_connection_error'));
+        } else if (apiError.message === 'Connection timeout') {
+          setError(t('connection_timeout'));
+        } else if (apiError instanceof Error) {
+          setError(apiError.message || t('error_validating_credentials'));
+        } else {
+          setError(t('error_validating_credentials'));
+        }
+        
+        // Hata yanıtını göster
+        if (apiError.response) {
+          try {
+            setResponseData({ error: true, details: apiError.response });
+          } catch (e) {
+            setResponseData({ error: true, message: 'Cannot display error details' });
+          }
+        } else {
+          setResponseData({ 
+            error: true, 
+            message: apiError.message || 'Unknown error',
+            stack: apiError.stack
+          });
+        }
       }
+    } catch (err: any) {
+      console.error('Login process error:', err);
+      setError(t('error_validating_credentials'));
+      setResponseData({ 
+        error: true, 
+        message: 'Login process failed',
+        details: err.message
+      });
     } finally {
       setLoading(false);
     }
@@ -100,27 +190,36 @@ const Welcome: React.FC = () => {
       <div className="mb-8">
         <img 
           src={gspLogo} 
-          alt="Growth Skill ProLogo" 
+          alt="GSP+ Skill Spark" 
           className="w-32 h-32 object-contain mx-auto mb-4"
         />
-        <h1 className="text-3xl font-bold mb-4">Growth Skill Pro<sup>+</sup></h1>
+        <h1 className="text-3xl font-bold mb-4">GSP<sup>+</sup> Skill Spark</h1>
         <h2 className="text-2xl font-semibold mb-4">{t('welcome_title')}</h2>
         <p className="text-lg text-gray-600 dark:text-gray-400 mb-8 whitespace-pre-line">
           {t('welcome_message')}
         </p>
 
-        <form onSubmit={handleSubmit} className="max-w-md mx-auto">
+        <form 
+          ref={formRef}
+          onSubmit={handleSubmit} 
+          className="max-w-md mx-auto"
+        >
           <div className="mb-4">
             <select
               value={selectedEmployee}
               onChange={handleEmployeeSelect}
-              className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
               disabled={loading}
+              className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
             >
               <option value="">{t('select_employee')}</option>
               {employees.map((employee) => (
-                <option key={employee.id} value={employee.id}>
-                  {employee.name} - {employee.teamName}
+                <option 
+                  key={employee.id} 
+                  value={String(employee.id)}
+                  data-id={employee.id}
+                  data-password={employee.password}
+                >
+                  {employee.name} - {employee.teamName} (ID: {employee.id})
                 </option>
               ))}
             </select>
@@ -147,6 +246,7 @@ const Welcome: React.FC = () => {
             type="submit"
             disabled={loading || !selectedEmployee || !password}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={() => console.log('Submit button clicked')}
           >
             {loading ? t('loading') : t('login')}
           </button>

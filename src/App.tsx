@@ -23,7 +23,7 @@ const AppContent: React.FC = () => {
               className="w-16 h-16 object-contain mr-4"
             />
             <div>
-              <h1 className="text-2xl font-bold">Growth Skill Pro<sup>+</sup></h1>
+              <h1 className="text-2xl font-bold">GSP<sup>+</sup> Skill Spark</h1>
             </div>
           </div>
           <Routes>

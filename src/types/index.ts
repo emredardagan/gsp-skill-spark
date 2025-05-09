@@ -25,6 +25,10 @@ export interface Employee {
   id: string;
   name: string;
   teamName: string;
+  teamId?: number;
+  password?: string;
+  email?: string;
+  position?: string;
 }
 
 export interface EmployeeSkillsResponse {

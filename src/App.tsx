@@ -4,6 +4,7 @@ import ThemeToggle from "./components/themeToggle";
 import LanguageToggle from "./components/LanguageToggle";
 import Welcome from "./components/Welcome";
 import Rates from "./components/Rates";
+import Rating from "./components/Rating";
 import gspLogo from "./assets/gsp.png";
 import { useLanguage } from "./context/LanguageContext";
 
@@ -29,6 +30,7 @@ const AppContent: React.FC = () => {
           <Routes>
             <Route path="/" element={<Welcome />} />
             <Route path="/rates" element={<Rates />} />
+            <Route path="/rating" element={<Rating />} />
             <Route path="*" element={<Welcome />} />
           </Routes>
         </div>

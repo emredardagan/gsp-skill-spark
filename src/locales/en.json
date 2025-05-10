@@ -15,5 +15,10 @@
   "api_response": "API Response",
   "api_error": "API Error",
   "server_connection_error": "Server connection error",
-  "connection_timeout": "Connection timeout"
+  "connection_timeout": "Connection timeout",
+  "rating_title": "Skill Rating",
+  "rating_loading": "Loading...",
+  "rating_no_data": "No skill data found. Please login first.",
+  "back_to_home": "Back to Home",
+  "rate_scale_title": "Rating Scale Descriptions"
 } 

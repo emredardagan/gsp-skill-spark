@@ -35,7 +35,25 @@ export interface EmployeeSkillsResponse {
   skills: Array<{
     id: number;
     name: string;
-    group_id: number;
-    group_name: string;
+    groupId: number;
+    groupName: string;
   }>;
+}
+
+export interface ScoreDescription {
+  score: number;
+  description: string;
+  color: string;
+}
+
+export interface Skill {
+  id: number;
+  name: string;
+  groupId: number;
+  groupName: string;
+  score?: number;
+}
+
+export interface GroupedSkills {
+  [key: string]: Skill[];
 } 

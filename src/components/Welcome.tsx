@@ -6,7 +6,6 @@ import { Employee } from "../types";
 import { fetchEmployees, validateEmployeeSkills } from "../config/api";
 
 // Debug: Bileşenin dışında, global scope'ta bir console.log
-console.log('Welcome component is being loaded');
 
 const Welcome: React.FC = () => {
   const { t } = useLanguage();
@@ -30,11 +29,9 @@ const Welcome: React.FC = () => {
   // Form event listener ekle
   useEffect(() => {
     if (formRef.current) {
-      console.log('Setting up form submit event listener');
       const form = formRef.current;
       
       const handleFormSubmit = (e: Event) => {
-        console.log('Form submit event triggered');
         // Burada herhangi bir işlem yapmamıza gerek yok, sadece izliyoruz
       };
       
@@ -54,7 +51,6 @@ const Welcome: React.FC = () => {
       setEmployees(employeesData);
     } catch (err) {
       setError(t('error_loading_employees'));
-      console.error('Error loading employees:', err);
     } finally {
       setLoading(false);
     }
@@ -62,18 +58,11 @@ const Welcome: React.FC = () => {
 
   // Debug: employeees yüklendiğinde tümünü konsola yaz
   useEffect(() => {
-    if (employees.length > 0) {
-      console.log('Loaded employees:');
-      employees.forEach(emp => {
-        console.log(`- ID: ${emp.id}, Type: ${typeof emp.id}, Name: ${emp.name}, Team: ${emp.teamName}, Password: ${emp.password}`);
-      });
-    }
+    // Artık console.log ifadeleri yok
   }, [employees]);
 
   const handleEmployeeSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
-    console.log('Select changed to:', value);
-    console.log('Select value type:', typeof value);
     
     setSelectedEmployee(value);
     setError(null);
@@ -81,8 +70,6 @@ const Welcome: React.FC = () => {
     // Seçilen çalışanın şifresini otomatik doldur (geliştirme amaçlı)
     const selectedEmp = employees.find(emp => String(emp.id) === value);
     if (selectedEmp) {
-      console.log('Found selected employee:', selectedEmp);
-      console.log('Auto-filling password:', selectedEmp.password);
       setPassword(selectedEmp.password || '');
     }
   };
@@ -106,19 +93,11 @@ const Welcome: React.FC = () => {
       setResponseData(null);
 
       // Önce seçilen çalışanı bul
-      const selectedEmp = employees.find(emp => emp.id === selectedEmployee);
+      const selectedEmp = employees.find(emp => String(emp.id) === selectedEmployee);
       if (!selectedEmp) {
         setError(t('error_validating_credentials'));
         return;
       }
-
-      // Debug: seçilen çalışan ve şifre bilgilerini konsola yazdır
-      console.log('Login attempt with these credentials:');
-      console.log('employeeId (type):', typeof selectedEmployee);
-      console.log('employeeId (value):', selectedEmployee);
-      console.log('password (type):', typeof password);
-      console.log('password (value):', password);
-      console.log('Selected employee details:', selectedEmp);
 
       try {
         // Tip dönüşümü: employeeId'yi string olarak zorla
@@ -126,7 +105,6 @@ const Welcome: React.FC = () => {
         
         // API'ye istek at
         const response = await validateEmployeeSkills(empId, password);
-        console.log('Login successful! Response:', response);
         
         // API yanıtını state'e kaydet ve doğrudan göster
         setResponseData(response);
@@ -134,16 +112,14 @@ const Welcome: React.FC = () => {
         // Başarılı giriş durumunda kullanıcı bilgilerini localStorage'a kaydet
         localStorage.setItem('currentEmployee', JSON.stringify(selectedEmp));
         
-        // Eğer skills verisi varsa ve geçerliyse, rates sayfasına yönlendir
+        // Eğer skills verisi varsa ve geçerliyse, skill rating sayfasına yönlendir
         if (response && response.skills && Array.isArray(response.skills)) {
-          navigate('/rates', { state: { skills: response.skills } });
+          // Store skills data in localStorage
+          localStorage.setItem('employeeSkills', JSON.stringify(response.skills));
+          navigate('/rating', { state: { skills: response.skills } });
         }
         
       } catch (apiError: any) {
-        console.error('API Error Details:', apiError);
-        console.error('Error message:', apiError.message);
-        console.error('Error stack:', apiError.stack);
-        
         // Özel hata mesajlarını işle
         if (apiError.message === 'Invalid password or employee not found') {
           setError(t('invalid_credentials'));
@@ -151,6 +127,8 @@ const Welcome: React.FC = () => {
           setError(t('server_connection_error'));
         } else if (apiError.message === 'Connection timeout') {
           setError(t('connection_timeout'));
+        } else if (apiError.message === 'Employee has no skills') {
+          setError('Bu çalışanın henüz yetenekleri tanımlanmamış');
         } else if (apiError instanceof Error) {
           setError(apiError.message || t('error_validating_credentials'));
         } else {
@@ -173,7 +151,6 @@ const Welcome: React.FC = () => {
         }
       }
     } catch (err: any) {
-      console.error('Login process error:', err);
       setError(t('error_validating_credentials'));
       setResponseData({ 
         error: true, 
@@ -246,7 +223,6 @@ const Welcome: React.FC = () => {
             type="submit"
             disabled={loading || !selectedEmployee || !password}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-            onClick={() => console.log('Submit button clicked')}
           >
             {loading ? t('loading') : t('login')}
           </button>

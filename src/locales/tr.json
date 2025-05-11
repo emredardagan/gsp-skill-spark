@@ -16,7 +16,7 @@
   "api_error": "API Hatası",
   "server_connection_error": "Sunucu bağlantı hatası",
   "connection_timeout": "Bağlantı zaman aşımına uğradı",
-  "rating_title": "Yetenek Değerlendirme",
+  "rating_title": "Kendini Değerlendir",
   "rating_loading": "Yükleniyor...",
   "rating_no_data": "Hiç yetenek verisi bulunamadı. Lütfen önce giriş yapın.",
   "back_to_home": "Ana Sayfaya Dön",

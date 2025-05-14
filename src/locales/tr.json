@@ -22,5 +22,9 @@
   "rating_loading": "Yükleniyor...",
   "rating_no_data": "Hiç yetenek verisi bulunamadı. Lütfen önce giriş yapın.",
   "back_to_home": "Ana Sayfaya Dön",
-  "rate_scale_title": "Derecelendirme Açıklamaları"
+  "rate_scale_title": "Derecelendirme Açıklamaları",
+  "save_ratings": "Değerlendirmeleri Kaydet",
+  "thanks_title": "Teşekkürler!",
+  "thanks_message": "Yetenek değerlendirmeleriniz başarıyla kaydedildi.",
+  "average_skill_score": "Ortalama Yetenek Puanınız:"
 } 

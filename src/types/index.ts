@@ -56,4 +56,12 @@ export interface Skill {
 
 export interface GroupedSkills {
   [key: string]: Skill[];
+}
+
+export interface SkillRatingPayload {
+  employeeId: number;
+  skills: Array<{
+    skillId: number;
+    selfScore: number;
+  }>;
 } 

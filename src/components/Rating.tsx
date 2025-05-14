@@ -1,13 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { Skill, GroupedSkills, ScoreDescription } from '../types';
+import { Skill, GroupedSkills, ScoreDescription, SkillRatingPayload } from '../types';
+import { useNavigate } from 'react-router-dom';
+import { updateEmployeeSelfScore } from '../config/api';
 
 const Rating: React.FC = () => {
   const { t, language } = useLanguage();
+  const navigate = useNavigate();
   const [skills, setSkills] = useState<Skill[]>([]);
   const [groupedSkills, setGroupedSkills] = useState<GroupedSkills>({});
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [submitting, setSubmitting] = useState<boolean>(false);
 
   // Score descriptions with colors - Türkçe
   const scoreDescriptions: ScoreDescription[] = [
@@ -101,6 +105,36 @@ const Rating: React.FC = () => {
     return language === 'en' ? englishScoreDescriptions : scoreDescriptions;
   };
 
+  // Save ratings and send to API
+  const handleSaveRatings = async () => {
+    try {
+      setSubmitting(true);
+      
+      // Filter skills that have been rated
+      const ratedSkills = skills.filter(skill => skill.score !== undefined);
+      
+      // Format data according to required structure
+      const payload: SkillRatingPayload = {
+        employeeId: 1, // Assuming employee ID is 1 for now
+        skills: ratedSkills.map(skill => ({
+          skillId: skill.id,
+          selfScore: skill.score as number
+        }))
+      };
+      
+      // Send data to API using the function from config/api.ts
+      await updateEmployeeSelfScore(payload);
+      
+      // Redirect to Thanks page on success
+      navigate('/thanks');
+    } catch (error) {
+      console.error('Error saving ratings:', error);
+      alert(language === 'en' ? 'Failed to save ratings' : 'Değerlendirmeler kaydedilemedi');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   if (loading) {
     return <div className="text-center py-10">{t('rating_loading')}</div>;
   }
@@ -162,12 +196,22 @@ const Rating: React.FC = () => {
         ))}
       </div>
 
-      <div className="mt-8 flex justify-center">
+      <div className="mt-8 flex justify-center space-x-4">
         <button 
-          onClick={() => window.location.href = '/'}
-          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+          onClick={() => navigate('/')}
+          className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition"
         >
-          {t('back_to_home')}
+          {t('back_to_home') || 'Back to Home'}
+        </button>
+        
+        <button 
+          onClick={handleSaveRatings}
+          disabled={submitting}
+          className={`px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition ${submitting ? 'opacity-70 cursor-not-allowed' : ''}`}
+        >
+          {submitting 
+            ? (language === 'en' ? 'Saving...' : 'Kaydediliyor...') 
+            : (t('save_ratings') || (language === 'en' ? 'Save Ratings' : 'Değerlendirmeleri Kaydet'))}
         </button>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { Team, TeamsResponse, Employee } from '../types';
+import { Team, TeamsResponse, Employee, SkillRatingPayload } from '../types';
 
 // Detect if running locally or from host
 const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -176,6 +176,25 @@ export const fetchTeamEmployees = async (teamId: number): Promise<Employee[]> =>
 
     const data = await response.json();
     return data.employees;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const updateEmployeeSelfScore = async (payload: SkillRatingPayload): Promise<void> => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/employee/update-self-score`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || errorData.error || `HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
   } catch (error) {
     throw error;
   }

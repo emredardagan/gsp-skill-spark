@@ -22,5 +22,9 @@
   "rating_loading": "Loading...",
   "rating_no_data": "No skill data found. Please login first.",
   "back_to_home": "Back to Home",
-  "rate_scale_title": "Rating Scale Descriptions"
+  "rate_scale_title": "Rating Scale Descriptions",
+  "save_ratings": "Save Ratings",
+  "thanks_title": "Thank You!",
+  "thanks_message": "Your skill ratings have been successfully submitted.",
+  "average_skill_score": "Your Average Skill Score:"
 } 

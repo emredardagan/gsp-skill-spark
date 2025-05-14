@@ -2,26 +2,27 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import gspLogo from "../assets/gsp.png";
 import { useLanguage } from "../context/LanguageContext";
-import { Employee } from "../types";
-import { fetchEmployees, validateEmployeeSkills } from "../config/api";
+import { Employee, Team } from "../types";
+import { validateEmployeeSkills, fetchTeams, fetchTeamEmployees } from "../config/api";
 
 // Debug: Bileşenin dışında, global scope'ta bir console.log
 
 const Welcome: React.FC = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [selectedTeam, setSelectedTeam] = useState<string>("");
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedEmployee, setSelectedEmployee] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [responseData, setResponseData] = useState<any>(null);
   const apiCallMade = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (!apiCallMade.current) {
-      loadEmployees();
+      loadTeams();
       apiCallMade.current = true;
     }
   }, []);
@@ -43,11 +44,24 @@ const Welcome: React.FC = () => {
     }
   }, [formRef.current]);
 
-  const loadEmployees = async () => {
+  const loadTeams = async () => {
     try {
       setLoading(true);
       setError(null);
-      const employeesData = await fetchEmployees();
+      const teamsData = await fetchTeams();
+      setTeams(teamsData);
+    } catch (err) {
+      setError(t('error_loading_teams'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadTeamEmployees = async (teamId: number) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const employeesData = await fetchTeamEmployees(teamId);
       setEmployees(employeesData);
     } catch (err) {
       setError(t('error_loading_employees'));
@@ -56,10 +70,19 @@ const Welcome: React.FC = () => {
     }
   };
 
-  // Debug: employeees yüklendiğinde tümünü konsola yaz
-  useEffect(() => {
-    // Artık console.log ifadeleri yok
-  }, [employees]);
+  const handleTeamSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
+    setSelectedTeam(value);
+    setSelectedEmployee("");
+    setPassword("");
+    setError(null);
+    
+    if (value) {
+      loadTeamEmployees(parseInt(value));
+    } else {
+      setEmployees([]);
+    }
+  };
 
   const handleEmployeeSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
@@ -90,7 +113,6 @@ const Welcome: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      setResponseData(null);
 
       // Önce seçilen çalışanı bul
       const selectedEmp = employees.find(emp => String(emp.id) === selectedEmployee);
@@ -105,9 +127,6 @@ const Welcome: React.FC = () => {
         
         // API'ye istek at
         const response = await validateEmployeeSkills(empId, password);
-        
-        // API yanıtını state'e kaydet ve doğrudan göster
-        setResponseData(response);
         
         // Başarılı giriş durumunda kullanıcı bilgilerini localStorage'a kaydet
         localStorage.setItem('currentEmployee', JSON.stringify(selectedEmp));
@@ -134,29 +153,9 @@ const Welcome: React.FC = () => {
         } else {
           setError(t('error_validating_credentials'));
         }
-        
-        // Hata yanıtını göster
-        if (apiError.response) {
-          try {
-            setResponseData({ error: true, details: apiError.response });
-          } catch (e) {
-            setResponseData({ error: true, message: 'Cannot display error details' });
-          }
-        } else {
-          setResponseData({ 
-            error: true, 
-            message: apiError.message || 'Unknown error',
-            stack: apiError.stack
-          });
-        }
       }
     } catch (err: any) {
       setError(t('error_validating_credentials'));
-      setResponseData({ 
-        error: true, 
-        message: 'Login process failed',
-        details: err.message
-      });
     } finally {
       setLoading(false);
     }
@@ -183,23 +182,42 @@ const Welcome: React.FC = () => {
         >
           <div className="mb-4">
             <select
-              value={selectedEmployee}
-              onChange={handleEmployeeSelect}
+              value={selectedTeam}
+              onChange={handleTeamSelect}
               disabled={loading}
               className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
             >
-              <option value="">{t('select_employee')}</option>
-              {employees.map((employee) => (
+              <option value="">{t('select_team')}</option>
+              {teams.map((team) => (
                 <option 
-                  key={employee.id} 
-                  value={String(employee.id)}
-                  data-id={employee.id}
-                  data-password={employee.password}
+                  key={team.id} 
+                  value={String(team.id)}
                 >
-                  {employee.name} - {employee.teamName} (ID: {employee.id})
+                  {team.name}
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className={`transition-all duration-300 ease-in-out overflow-hidden ${selectedTeam ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'}`}>
+            <div className="mb-4">
+              <select
+                value={selectedEmployee}
+                onChange={handleEmployeeSelect}
+                disabled={loading || !selectedTeam}
+                className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              >
+                <option value="">{t('select_employee')}</option>
+                {employees.map((employee) => (
+                  <option 
+                    key={employee.id} 
+                    value={String(employee.id)}
+                  >
+                    {employee.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div className={`transition-all duration-300 ease-in-out overflow-hidden ${selectedEmployee ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'}`}>
@@ -227,15 +245,6 @@ const Welcome: React.FC = () => {
             {loading ? t('loading') : t('login')}
           </button>
         </form>
-
-        {responseData && (
-          <div className="mt-8 text-left p-4 bg-gray-200 dark:bg-gray-700 rounded overflow-auto max-h-96">
-            <h3 className="text-xl font-bold mb-2">{t('api_response')}:</h3>
-            <pre className="whitespace-pre-wrap">
-              {JSON.stringify(responseData, null, 2)}
-            </pre>
-          </div>
-        )}
       </div>
     </div>
   );

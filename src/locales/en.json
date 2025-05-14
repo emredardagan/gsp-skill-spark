@@ -1,11 +1,13 @@
 {
   "welcome_title": "Welcome, Ready to Spark Your Growth?",
   "welcome_message": "Hello and welcome to GSP SkillSpark+! This is your space to explore your skills, reflect on your strengths, and chart your growth journey. With our 0-to-9 rating system, shine a light on what you excel at, uncover areas to grow, and inspire yourself with every evaluation. Fun, motivating, and tailored to you, this experience is all about igniting your potential alongside your team. Let's get started!",
+  "select_team": "Select Team",
   "select_employee": "Select Yourself",
   "enter_password": "Enter Password",
   "continue": "Continue",
   "login": "Login",
   "loading": "Loading...",
+  "error_loading_teams": "Error loading teams",
   "error_loading_employees": "Error loading employees",
   "please_select_employee": "Please select an employee",
   "invalid_credentials": "Invalid credentials",

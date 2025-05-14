@@ -1,11 +1,13 @@
 {
   "welcome_title": "Hoş Geldin, Gelişim Yolculuğuna Hazır mısın?",
   "welcome_message": "Merhaba ve GSP SkillSpark+'a hoş geldin! Burada, becerilerini keşfedecek, kendini değerlendirecek ve büyüme yolculuğunda bir adım öteye gideceksin. 0'dan 9'a uzanan puanlama sistemiyle güçlü yönlerini parlat, gelişim alanlarını keşfet ve her değerlendirmede kendine ilham ver! Eğlenceli, motive edici ve tamamen sana özel bu deneyimle, ekibinle birlikte potansiyelini ateşlemeye hazır ol. Hadi başlayalım!",
+  "select_team": "Takım Seç",
   "select_employee": "Kendini Seç",
   "enter_password": "Şifrenizi Girin",
   "continue": "Devam Et",
   "login": "Giriş Yap",
   "loading": "Yükleniyor...",
+  "error_loading_teams": "Takımlar yüklenirken hata oluştu",
   "error_loading_employees": "Çalışanlar yüklenirken hata oluştu",
   "please_select_employee": "Lütfen bir çalışan seçin",
   "invalid_credentials": "Geçersiz kimlik bilgileri",

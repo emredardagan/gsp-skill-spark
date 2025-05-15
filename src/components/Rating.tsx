@@ -110,12 +110,16 @@ const Rating: React.FC = () => {
     try {
       setSubmitting(true);
       
+      // Get employee data from localStorage
+      const storedEmployee = localStorage.getItem('currentEmployee');
+      const employeeData = storedEmployee ? JSON.parse(storedEmployee) : null;
+      
       // Filter skills that have been rated
       const ratedSkills = skills.filter(skill => skill.score !== undefined);
       
       // Format data according to required structure
       const payload: SkillRatingPayload = {
-        employeeId: 1, // Assuming employee ID is 1 for now
+        employeeId: employeeData?.id || 1, // Use the employee ID from localStorage
         skills: ratedSkills.map(skill => ({
           skillId: skill.id,
           selfScore: skill.score as number

@@ -9,7 +9,6 @@ const Rating: React.FC = () => {
   const navigate = useNavigate();
   const [skills, setSkills] = useState<Skill[]>([]);
   const [groupedSkills, setGroupedSkills] = useState<GroupedSkills>({});
-  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
@@ -170,6 +169,11 @@ const Rating: React.FC = () => {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex-1">
                       <h3 className="font-medium text-lg">{skill.name}</h3>
+                      {skill.description && (
+                        <p className="text-gray-600 dark:text-gray-400 mt-1 text-sm">
+                          {skill.description}
+                        </p>
+                      )}
                     </div>
                     
                     <div className="flex items-center space-x-3">

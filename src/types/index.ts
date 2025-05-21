@@ -52,6 +52,7 @@ export interface Skill {
   groupId: number;
   groupName: string;
   score?: number;
+  description?: string;
 }
 
 export interface GroupedSkills {

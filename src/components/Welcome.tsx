@@ -27,23 +27,6 @@ const Welcome: React.FC = () => {
     }
   }, []);
 
-  // Form event listener ekle
-  useEffect(() => {
-    if (formRef.current) {
-      const form = formRef.current;
-      
-      const handleFormSubmit = (e: Event) => {
-        // Burada herhangi bir işlem yapmamıza gerek yok, sadece izliyoruz
-      };
-      
-      form.addEventListener('submit', handleFormSubmit);
-      
-      return () => {
-        form.removeEventListener('submit', handleFormSubmit);
-      };
-    }
-  }, [formRef.current]);
-
   const loadTeams = async () => {
     try {
       setLoading(true);

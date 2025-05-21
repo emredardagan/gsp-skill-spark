@@ -82,30 +82,19 @@ export const validateEmployeeSkills = async (employeeId: string, password: strin
         throw new Error('Fetch API is not available in this environment!');
       }
       
-      const requestUrl = `${API_BASE_URL}/employee/skills`;
-      
-      const startTime = new Date().getTime();
-      
       const response = await fetch(`${API_BASE_URL}/employee/skills`, { 
         headers,
         method: 'POST',
         body: JSON.stringify({ employeeId: empId, password }),
         signal: controller.signal
-      }).catch(err => {
-        throw err;
+      }).catch(error => {
+        throw error;
       });
-
-      const endTime = new Date().getTime();
 
       clearTimeout(timeoutId);
       
-      // İlk olarak response clone'u alalım
-      const responseClone = response.clone();
-      
       // Yanıtı text olarak almaya çalış (daha güvenli)
-      const responseText = await response.text().catch(err => {
-        return '';
-      });
+      const responseText = await response.text();
       
       // Text yanıtı JSON'a dönüştürmeye çalış
       let data;

@@ -7,11 +7,8 @@ import Rates from "./components/Rates";
 import Rating from "./components/Rating";
 import Thanks from "./components/Thanks";
 import gspLogo from "./assets/gsp.png";
-import { useLanguage } from "./context/LanguageContext";
 
 const AppContent: React.FC = () => {
-  const { t } = useLanguage();
-
   return (
     <div className="min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white px-4">
       <ThemeToggle />

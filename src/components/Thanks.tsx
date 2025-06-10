@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Skill } from '../types';
+import { clearUserData } from '../config/api';
 // Import all score images
 import score0 from '../assets/0.jpg';
 import score1 from '../assets/1.jpg';
@@ -16,6 +17,7 @@ import score9 from '../assets/9.jpg';
 
 const Thanks: React.FC = () => {
   const { t, language } = useLanguage();
+  const navigate = useNavigate();
   const [averageScore, setAverageScore] = useState<number>(0);
   const [roundedScore, setRoundedScore] = useState<number>(0);
 
@@ -123,12 +125,15 @@ const Thanks: React.FC = () => {
         </div>
       </div>
       
-      <Link 
-        to="/"
+      <button 
+        onClick={() => {
+          clearUserData();
+          navigate('/');
+        }}
         className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
       >
         {t('back_to_home') || 'Back to Home'}
-      </Link>
+      </button>
     </div>
   );
 };

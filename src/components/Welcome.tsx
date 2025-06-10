@@ -1,83 +1,26 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import gspLogo from "../assets/gsp.png";
 import { useLanguage } from "../context/LanguageContext";
-import { Employee, Team } from "../types";
-import { validateEmployeeSkills, fetchTeams, fetchTeamEmployees } from "../config/api";
-
-// Debug: Bileşenin dışında, global scope'ta bir console.log
+import { validateEmployeeSkillsByEmail, clearAuthToken } from "../config/api";
 
 const Welcome: React.FC = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const [teams, setTeams] = useState<Team[]>([]);
-  const [selectedTeam, setSelectedTeam] = useState<string>("");
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [selectedEmployee, setSelectedEmployee] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const apiCallMade = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
+  // Component mount olduğunda eski token'ı temizle
   useEffect(() => {
-    if (!apiCallMade.current) {
-      loadTeams();
-      apiCallMade.current = true;
-    }
+    clearAuthToken();
   }, []);
 
-  const loadTeams = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const teamsData = await fetchTeams();
-      setTeams(teamsData);
-    } catch (err) {
-      setError(t('error_loading_teams'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const loadTeamEmployees = async (teamId: number) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const employeesData = await fetchTeamEmployees(teamId);
-      setEmployees(employeesData);
-    } catch (err) {
-      setError(t('error_loading_employees'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleTeamSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    setSelectedTeam(value);
-    setSelectedEmployee("");
-    setPassword("");
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEmail(e.target.value);
     setError(null);
-    
-    if (value) {
-      loadTeamEmployees(parseInt(value));
-    } else {
-      setEmployees([]);
-    }
-  };
-
-  const handleEmployeeSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    
-    setSelectedEmployee(value);
-    setError(null);
-    
-    // Seçilen çalışanın şifresini otomatik doldur (geliştirme amaçlı)
-    const selectedEmp = employees.find(emp => String(emp.id) === value);
-    if (selectedEmp) {
-      setPassword(selectedEmp.password || '');
-    }
   };
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -88,8 +31,8 @@ const Welcome: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!selectedEmployee || !password) {
-      setError(t('please_select_employee'));
+    if (!email || !password) {
+      setError(t('please_enter_email_password'));
       return;
     }
 
@@ -97,22 +40,12 @@ const Welcome: React.FC = () => {
       setLoading(true);
       setError(null);
 
-      // Önce seçilen çalışanı bul
-      const selectedEmp = employees.find(emp => String(emp.id) === selectedEmployee);
-      if (!selectedEmp) {
-        setError(t('error_validating_credentials'));
-        return;
-      }
-
       try {
-        // Tip dönüşümü: employeeId'yi string olarak zorla
-        const empId = String(selectedEmployee);
-        
-        // API'ye istek at
-        const response = await validateEmployeeSkills(empId, password);
+        // API'ye email ve password ile istek at
+        const response = await validateEmployeeSkillsByEmail(email, password);
         
         // Başarılı giriş durumunda kullanıcı bilgilerini localStorage'a kaydet
-        localStorage.setItem('currentEmployee', JSON.stringify(selectedEmp));
+        localStorage.setItem('currentEmployee', JSON.stringify(response.employee));
         
         // Eğer skills verisi varsa ve geçerliyse, skill rating sayfasına yönlendir
         if (response && response.skills && Array.isArray(response.skills)) {
@@ -123,7 +56,7 @@ const Welcome: React.FC = () => {
         
       } catch (apiError: any) {
         // Özel hata mesajlarını işle
-        if (apiError.message === 'Invalid password or employee not found') {
+        if (apiError.message === 'Invalid email or password') {
           setError(t('invalid_credentials'));
         } else if (apiError.message === 'Server connection error') {
           setError(t('server_connection_error'));
@@ -164,56 +97,27 @@ const Welcome: React.FC = () => {
           className="max-w-md mx-auto"
         >
           <div className="mb-4">
-            <select
-              value={selectedTeam}
-              onChange={handleTeamSelect}
-              disabled={loading}
+            <input
+              type="email"
+              value={email}
+              onChange={handleEmailChange}
+              placeholder={t('enter_email')}
               className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            >
-              <option value="">{t('select_team')}</option>
-              {teams.map((team) => (
-                <option 
-                  key={team.id} 
-                  value={String(team.id)}
-                >
-                  {team.name}
-                </option>
-              ))}
-            </select>
+              disabled={loading}
+              required
+            />
           </div>
 
-          <div className={`transition-all duration-300 ease-in-out overflow-hidden ${selectedTeam ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'}`}>
-            <div className="mb-4">
-              <select
-                value={selectedEmployee}
-                onChange={handleEmployeeSelect}
-                disabled={loading || !selectedTeam}
-                className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              >
-                <option value="">{t('select_employee')}</option>
-                {employees.map((employee) => (
-                  <option 
-                    key={employee.id} 
-                    value={String(employee.id)}
-                  >
-                    {employee.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className={`transition-all duration-300 ease-in-out overflow-hidden ${selectedEmployee ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'}`}>
-            <div className="mb-4">
-              <input
-                type="password"
-                value={password}
-                onChange={handlePasswordChange}
-                placeholder={t('enter_password')}
-                className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                disabled={loading}
-              />
-            </div>
+          <div className="mb-4">
+            <input
+              type="password"
+              value={password}
+              onChange={handlePasswordChange}
+              placeholder={t('enter_password')}
+              className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              disabled={loading}
+              required
+            />
           </div>
 
           {error && (
@@ -222,7 +126,7 @@ const Welcome: React.FC = () => {
 
           <button
             type="submit"
-            disabled={loading || !selectedEmployee || !password}
+            disabled={loading || !email || !password}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? t('loading') : t('login')}

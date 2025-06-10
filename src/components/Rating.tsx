@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Skill, GroupedSkills, ScoreDescription, SkillRatingPayload } from '../types';
 import { useNavigate } from 'react-router-dom';
-import { updateEmployeeSelfScore } from '../config/api';
+import { updateEmployeeSelfScore, clearUserData } from '../config/api';
 
 const Rating: React.FC = () => {
   const { t, language } = useLanguage();
@@ -206,7 +206,10 @@ const Rating: React.FC = () => {
 
       <div className="mt-8 flex justify-center space-x-4">
         <button 
-          onClick={() => navigate('/')}
+          onClick={() => {
+            clearUserData();
+            navigate('/');
+          }}
           className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition"
         >
           {t('back_to_home') || 'Back to Home'}

@@ -1,9 +1,12 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { ScoreDescription } from '../types';
+import { clearUserData } from '../config/api';
 
 const Rates: React.FC = () => {
   const { t, language } = useLanguage();
+  const navigate = useNavigate();
 
   // Score descriptions with colors
   const scoreDescriptions: ScoreDescription[] = [
@@ -57,7 +60,10 @@ const Rates: React.FC = () => {
         
         <div className="mt-8 flex justify-center">
           <button 
-            onClick={() => window.location.href = '/'}
+            onClick={() => {
+              clearUserData();
+              navigate('/');
+            }}
             className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
           >
             {t('back_to_home')}
